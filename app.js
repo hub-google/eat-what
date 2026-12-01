@@ -31,6 +31,14 @@ function mapLink(s) {
   const q = validCoords(s) ? Number(s.latitude) + ',' + Number(s.longitude) : clean(s.name) + ' ' + clean(s.address);
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 }
+function reviewMapLink(s) {
+  // Match FoodRadar: name + deduplicated city/locality/street, not a coordinate pin.
+  const street = clean(s.street_address || s.address);
+  const parts = [s.city, s.locality, street].map(clean).filter(Boolean);
+  const address = parts.filter((part, i) => !parts.some((other, j) => i !== j && other.includes(part) && (other !== part || j < i))).join(' ');
+  const query = [clean(s.store_name || s.name), address].filter(Boolean).join(' ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+}
 function orderLink(s) {
   try {
     const u = new URL(s.order_action_url || s.order_url);
@@ -93,7 +101,7 @@ function cardMarkup(s) {
   const uber = orderLink(s);
   return '<article class="restaurant-card" data-card-id="' + safe(uuid) + '">' +
     '<div class="card-top">' +
-      '<div class="card-heading"><h3>' + safe(s.name || '未命名餐廳') + '</h3><p class="card-address" title="' + safe(addr) + '">' + safe(addr) + '</p></div></div>' +
+      '<div class="card-heading"><h3><a class="store-map-link" href="' + safe(reviewMapLink(s)) + '" target="_blank" rel="noopener noreferrer" title="在 Google Maps 查看店家及評論">' + safe(s.name || '未命名餐廳') + '</a></h3><p class="card-address" title="' + safe(addr) + '">' + safe(addr) + '</p></div></div>' +
     '<div class="card-meta">' + parts.join('') + '</div>' +
     '<div class="card-price">' + preview + '</div>' +
     '<div class="card-actions"><button type="button" class="card-btn" data-action="details" data-id="' + safe(uuid) + '">查看菜單</button>' +

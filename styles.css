@@ -58,6 +58,9 @@ button:not(:disabled):hover,a:hover{color:var(--swiss-red)}
 .restaurant-card:hover{background:var(--hover)}
 .card-top,.card-heading{min-width:0}
 .card-heading h3{margin:0 0 4px;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.store-map-link{color:#2563eb;text-decoration:underline;text-underline-offset:2px}
+.dark .store-map-link{color:#60a5fa}
+.store-map-link:hover{text-decoration-thickness:2px}
 .card-address{margin:0;font-size:13px;color:var(--swiss-muted);overflow-wrap:anywhere}
 .card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
 .tag{display:inline-block;font-size:13px;color:var(--swiss-muted);line-height:1.5}
