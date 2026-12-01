@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +25,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify deployed site and capture screenshots
         run: node tests/browser-smoke.cjs
+      - name: Extended browser regression
+        run: node tests/browser-regression.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
