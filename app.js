@@ -214,8 +214,10 @@ function renderMenuItems() {
     '<div class="menu-empty">沒有符合搜尋條件的餐點。</div>';
   const more = $('moreMenuBtn');
   if (more) {
-    more.hidden = matched.length <= state.menuVisible;
-    more.textContent = '顯示更多餐點（還有 ' + (matched.length - state.menuVisible) + ' 項）';
+    const remaining = Math.max(0, matched.length - page.length);
+    more.hidden = remaining === 0;
+    more.disabled = remaining === 0;
+    more.textContent = remaining > 0 ? '顯示更多餐點（還有 ' + numberFormat.format(remaining) + ' 項）' : '顯示更多餐點';
   }
   const count = $('menuCount');
   if (count) count.textContent = '已收錄 ' + products.length + ' 項，' + (dealsOnly ? '符合實質特價與搜尋 ' : '符合搜尋 ') + matched.length + ' 項';
