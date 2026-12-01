@@ -3,30 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8faf6">
+  <meta name="theme-color" content="#fafaf7">
   <meta name="description" content="吃什麼？搜尋 FoodRadar 收錄的 Uber Eats 餐廳、評分與菜單，幫你找到今天想吃的。">
   <title>吃什麼？｜eat-what × FoodRadar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=swiss-1">
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="./" aria-label="吃什麼首頁"><span class="brand-logo" aria-hidden="true">吃</span><span>eat<span class="brand-dot">.</span>what</span></a>
+      <a class="brand" href="./" aria-label="吃什麼首頁"><span class="brand-logo" aria-hidden="true">吃</span><span>吃什麼？</span></a>
       <div class="header-right">
         <span class="source-mark"><span class="pulse" aria-hidden="true"></span> FoodRadar 資料</span>
-        <button id="refreshBtn" type="button" class="minimal-btn">重新整理</button>
+        <button id="refreshBtn" type="button" class="minimal-btn">更新資料</button>
+        <button id="themeToggle" type="button" class="minimal-btn" aria-pressed="false" aria-label="切換深淺色主題">深色</button>
       </div>
     </div>
   </header>
 
   <main class="shell">
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="eyebrow">FIND YOUR NEXT MEAL <span class="eyebrow-line"></span> 用真實菜單幫你選</div>
-      <h1 id="heroTitle">今天，<span>吃什麼？</span></h1>
-      <p class="hero-description">附近好吃的、評價不錯的、預算剛好的。從 FoodRadar 已收錄的 Uber Eats 餐廳中，挑出你想吃的這一餐。</p>
+      <h1 id="heroTitle">附近餐廳</h1>
       <div class="hero-actions">
         <button type="button" id="locateBtn" class="primary-btn"><span aria-hidden="true">⌖</span> 使用我的位置</button>
         <button type="button" id="showAllBtn" class="outline-btn">瀏覽已收錄餐廳</button>
@@ -39,7 +35,7 @@
 
     <section class="toolbar" aria-labelledby="filtersTitle">
       <div class="toolbar-top">
-        <div><h2 id="filtersTitle">找到你的那一餐</h2><p>先選擇條件，再從結果中挑選或隨機抽一家。</p></div>
+        <div><h2 id="filtersTitle">搜尋與篩選</h2></div>
         <button type="button" id="clearBtn" class="text-btn">清除篩選</button>
       </div>
       <div class="filter-grid">
@@ -89,7 +85,6 @@
     <section class="results-section" aria-labelledby="resultsTitle">
       <div class="results-heading">
         <div>
-          <p class="section-kicker">DISCOVER</p>
           <h2 id="resultsTitle">已收錄餐廳 <span id="resultCount" class="result-number">—</span></h2>
           <p id="statusDetail" class="results-hint">讀取資料中...</p>
         </div>
@@ -97,6 +92,7 @@
       </div>
       <div id="statusTitle" class="notice" role="status" aria-live="polite">正在讀取 FoodRadar 店家資料...</div>
       <div id="recommendationBanner" class="pick-banner" hidden></div>
+      <div class="list-head" aria-hidden="true"><span>店家 / 地址</span><span>評分 / 地區 / 特價</span><span>餐點價格</span><span>操作</span></div>
       <div id="results" class="card-grid" aria-live="polite"></div>
       <div class="load-more-wrap"><button type="button" id="loadMoreBtn" class="outline-btn" hidden>載入更多餐廳</button></div>
     </section>
@@ -111,7 +107,6 @@
     <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" id="modalClose" class="close-btn" aria-label="關閉店家資訊">×</button>
       <div class="modal-head">
-        <p class="section-kicker">RESTAURANT DETAILS</p>
         <h2 id="modalTitle">餐廳資訊</h2>
         <p id="modalSub"></p>
       </div>
@@ -120,6 +115,6 @@
   </div>
 
   <meta name="foodradar-source" content="fr-catalog-v1">
-  <script type="module" src="./app.js?v=ew-effective-deals-4"></script>
+  <script type="module" src="./app.js?v=ew-swiss-5"></script>
 </body>
 </html>

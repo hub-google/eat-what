@@ -92,7 +92,7 @@ function cardMarkup(s) {
   if (summary && Number.isFinite(summary.minPrice)) preview = '<span>已收錄餐點最低實質單價</span><b>' + money(summary.minPrice) + '</b>';
   const uber = orderLink(s);
   return '<article class="restaurant-card" data-card-id="' + safe(uuid) + '">' +
-    '<div class="card-top"><div class="card-icon" aria-hidden="true">食</div>' +
+    '<div class="card-top">' +
       '<div class="card-heading"><h3>' + safe(s.name || '未命名餐廳') + '</h3><p class="card-address" title="' + safe(addr) + '">' + safe(addr) + '</p></div></div>' +
     '<div class="card-meta">' + parts.join('') + '</div>' +
     '<div class="card-price">' + preview + '</div>' +
@@ -342,6 +342,17 @@ async function init() {
   }
 }
 function wire() {
+  const theme = $('themeToggle');
+  const setTheme = dark => {
+    document.documentElement.classList.toggle('dark', dark);
+    theme.setAttribute('aria-pressed', String(dark));
+    theme.textContent = dark ? '淺色' : '深色';
+    try { localStorage.setItem('ew-theme', dark ? 'dark' : 'light'); } catch (_) {}
+  };
+  let dark = false;
+  try { dark = localStorage.getItem('ew-theme') === 'dark'; } catch (_) {}
+  setTheme(dark);
+  theme.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
   $('locateBtn').addEventListener('click', locate);
   $('showAllBtn').addEventListener('click', showAll);
   $('refreshBtn').addEventListener('click', () => location.reload());
