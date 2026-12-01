@@ -87,7 +87,7 @@ function cardMarkup(s) {
   } else if (s.city || s.locality) {
     parts.push('<span class="tag">' + safe(s.locality || s.city) + '</span>');
   }
-  if (summary && summary.dropCount > 0) parts.push('<span class="tag deal">' + numberFormat.format(summary.dropCount) + ' 項特價</span>');
+  if (summary && summary.dropCount > 0) parts.push('<span class="tag deal">' + numberFormat.format(summary.dropCount) + ' 項實質特價</span>');
   let preview = '<span>點開查看菜單與價格</span>';
   if (summary && Number.isFinite(summary.minPrice)) preview = '<span>已收錄餐點最低實質單價</span><b>' + money(summary.minPrice) + '</b>';
   const uber = orderLink(s);
@@ -105,7 +105,7 @@ function renderCards() {
   const visible = state.filtered.slice(0, state.visible);
   $('results').innerHTML = visible.map(cardMarkup).join('');
   $('resultCount').textContent = numberFormat.format(state.filtered.length);
-  $('resultsTitle').firstChild.textContent = $('onlyDeals').checked ? '特價店家 ' : '已收錄餐廳 ';
+  $('resultsTitle').firstChild.textContent = $('onlyDeals').checked ? '實質特價店家 ' : '已收錄餐廳 ';
   $('statusDetail').textContent = locationLabel() + ' · 依目前篩選條件顯示';
   $('loadMoreBtn').hidden = state.visible >= state.filtered.length;
   $('shuffleBtn').disabled = state.loading || !state.filtered.length;
@@ -195,7 +195,7 @@ function menuItemMarkup(p) {
   const description = clean(p.description);
   return '<div class="menu-item"><div><div class="menu-item-name">' + safe(p.product_name || '餐點') + '</div>' +
     (description ? '<p class="menu-description">' + safe(description.slice(0,180)) + '</p>' : '') +
-    (dropped ? '<span class="tag deal">特價</span>' : '') +
+    (dropped ? '<span class="tag deal">實質特價</span>' : '') +
     (promotion && promotion !== '無' ? '<span class="tag">' + safe(promotion) + '</span>' : '') +
     '</div><div class="menu-price">' + safe(showPrice(p)) + '<small>實質單價</small>' + discountText + '</div></div>';
 }
@@ -218,7 +218,7 @@ function renderMenuItems() {
     more.textContent = '顯示更多餐點（還有 ' + (matched.length - state.menuVisible) + ' 項）';
   }
   const count = $('menuCount');
-  if (count) count.textContent = '已收錄 ' + products.length + ' 項，' + (dealsOnly ? '符合特價與搜尋 ' : '符合搜尋 ') + matched.length + ' 項';
+  if (count) count.textContent = '已收錄 ' + products.length + ' 項，' + (dealsOnly ? '符合實質特價與搜尋 ' : '符合搜尋 ') + matched.length + ' 項';
 }
 function modalMarkup(s) {
   const r = ratingText(s);
