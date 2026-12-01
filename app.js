@@ -66,10 +66,10 @@ function locationLabel() {
   return state.location ? '你的位置附近 ' + $('radiusFilter').value + ' 公里' : 'FoodRadar 已收錄地區（目前為部分區域）';
 }
 function productDrop(p) {
-  return Number(p.is_price_drop) === 1 && Number(p.price_change_amount) < 0;
+  return Number(p.is_price_drop) === 1;
 }
 function showPrice(p) {
-  const value = Number(p.eff_price || p.effective_price || p.price);
+  const value = Number(p.eff_price ?? p.effective_price);
   return money(value);
 }
 function cardMarkup(s) {
@@ -183,9 +183,9 @@ function getStore(uuid) {
 function menuItemMarkup(p) {
   const dropped = productDrop(p);
   const promotion = clean(p.promo_type);
-  const previous = Number(p.reference_price);
+  const previous = Number(p.seven_day_reference_price ?? p.reference_price);
   const discountText = dropped && previous > 0
-    ? '<small class="drop">上次 ' + money(previous) + ' → 本次降價</small>' : '';
+    ? '<small class="drop">近七日參考價 ' + money(previous) + ' → 本次降價</small>' : '';
   const description = clean(p.description);
   return '<div class="menu-item"><div><div class="menu-item-name">' + safe(p.product_name || '餐點') + '</div>' +
     (description ? '<p class="menu-description">' + safe(description.slice(0,180)) + '</p>' : '') +
@@ -251,7 +251,7 @@ async function openDetails(uuid) {
         '<input id="menuSearch" class="menu-search" type="search" placeholder="搜尋餐點名稱或類別..." aria-label="搜尋這家店的餐點">' +
         '<p class="menu-hint" id="menuCount"></p><div id="menuItems" class="menu-list"></div>' +
         '<button type="button" id="moreMenuBtn" class="outline-btn" hidden>顯示更多餐點</button>' +
-        '<p class="note">餐點降價依 FoodRadar 已記錄的本次與上次有效實質單價比較。</p>';
+        '<p class="note">餐點降價依 FoodRadar 已記錄的近七日參考價與目前有效實質單價比較。</p>';
       $('menuSearch').addEventListener('input', e => {
         state.menuQuery = clean(e.target.value);
         state.menuVisible = 120;
@@ -316,7 +316,7 @@ function randomPick() {
 }
 async function init() {
   busy(true);
-  setNotice('正在連接 FoodRadar Turso 資料庫...');
+  setNotice('正在連接 FoodRadar 正式 SQLite 資料庫...');
   try {
     state.meta = await boot();
     state.all = (await stores()).filter(s => storeKey(s) && clean(s.name));
@@ -329,7 +329,7 @@ async function init() {
     $('dataFreshness').textContent = 'FoodRadar 連線尚未完成';
     $('results').innerHTML = '';
     $('resultCount').textContent = '—';
-    $('statusDetail').textContent = '無法取得資料，請確認 FoodRadar GitHub Pages 與 Turso 已正常發布';
+    $('statusDetail').textContent = '無法取得資料，請確認 FoodRadar GitHub Pages 與 HF SQLite 已正常發布';
     setNotice('無法載入 FoodRadar：' + (error.message || '未知錯誤') + '。請點選右上角重新整理重試。', true);
   }
 }
