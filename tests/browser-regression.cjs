@@ -32,7 +32,7 @@ const waitSite=require('./wait-site.cjs');
     assert(await page.locator('#onlyDeals').isChecked(),'Visible deal switch did not toggle');
     await page.waitForFunction(()=>{const c=[...document.querySelectorAll('.restaurant-card')];return c.length>0&&c.every(x=>/項特價/.test(x.textContent));},null,{timeout:240000});
     await idle();
-    const expected=await page.evaluate(async()=>{const m=await import('./foodradar-service.js');const all=await m.stores();return all.filter(s=>s.deal_count>0).map(s=>[String(s.store_uuid||s.store_id),s.deal_count]);});
+    const expected=await page.evaluate(async()=>{const m=await import('./foodradar-service.js');const [all,index]=await Promise.all([m.stores(),m.priceIndex()]);return all.filter(s=>s.name&&index.get(String(s.store_uuid||s.store_id))?.dropCount>0).map(s=>[String(s.store_uuid||s.store_id),index.get(String(s.store_uuid||s.store_id)).dropCount]);});
     const dealMap=new Map(expected);
     assert.equal(Number((await page.locator('#resultCount').innerText()).replace(/,/g,'')),dealMap.size);
     for(const card of await cards.all()){const id=await card.getAttribute('data-card-id');assert(dealMap.has(id));assert.equal(Number((await card.locator('.tag.deal').innerText()).replace(/[^0-9]/g,'')),dealMap.get(id));}

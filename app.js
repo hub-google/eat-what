@@ -87,7 +87,7 @@ function cardMarkup(s) {
   } else if (s.city || s.locality) {
     parts.push('<span class="tag">' + safe(s.locality || s.city) + '</span>');
   }
-  if (Number(s.deal_count) > 0) parts.push('<span class="tag deal">' + numberFormat.format(s.deal_count) + ' 項特價</span>');
+  if (summary && summary.dropCount > 0) parts.push('<span class="tag deal">' + numberFormat.format(summary.dropCount) + ' 項特價</span>');
   let preview = '<span>點開查看菜單與價格</span>';
   if (summary && Number.isFinite(summary.minPrice)) preview = '<span>已收錄餐點最低實質單價</span><b>' + money(summary.minPrice) + '</b>';
   const uber = orderLink(s);
@@ -138,20 +138,20 @@ async function applyFilters() {
   const budget = Number($('budgetFilter').value);
   const dealOnly = $('onlyDeals').checked;
   const location = locationParams();
-  setNotice(budget ? '正在讀取 FoodRadar 菜單並套用價格條件...' : '搜尋 FoodRadar 已收錄的餐廳...');
+  setNotice(budget || dealOnly ? '正在讀取 FoodRadar 價格索引並套用條件...' : '搜尋 FoodRadar 已收錄的餐廳...');
   $('recommendationBanner').hidden = true;
   try {
     let list = location ? await stores(location) : state.all;
     if (revision !== state.revision) return;
-    if (dealOnly && list.some(s => !Number.isInteger(s.deal_count))) throw new Error('FR 特價資料尚未同步，請稍後重新整理');
-    if (budget) {
-      state.priceSummaries = await priceIndex(location);
+    if (budget || dealOnly) {
+      const summaries = await priceIndex(location);
       if (revision !== state.revision) return;
+      state.priceSummaries = summaries;
     }
     list = list.filter(s => {
       if (search && ![s.name,s.street_address,s.address,s.city,s.locality].some(v => clean(v).toLocaleLowerCase('zh-TW').includes(search))) return false;
       if (minRating && Number(ratingText(s)) < minRating) return false;
-      if (dealOnly && !(s.deal_count > 0)) return false;
+      if (dealOnly && !(state.priceSummaries.get(storeKey(s))?.dropCount > 0)) return false;
       if (budget) {
         const summary = state.priceSummaries.get(storeKey(s));
         if (!summary || summary.minPrice > budget) return false;
@@ -195,7 +195,8 @@ function menuItemMarkup(p) {
   const description = clean(p.description);
   return '<div class="menu-item"><div><div class="menu-item-name">' + safe(p.product_name || '餐點') + '</div>' +
     (description ? '<p class="menu-description">' + safe(description.slice(0,180)) + '</p>' : '') +
-    (p.is_current_promotion ? '<span class="tag deal">特價' + (promotion && promotion !== '無' ? ' · ' + safe(promotion) : '') + '</span>' : '') +
+    (dropped ? '<span class="tag deal">特價</span>' : '') +
+    (promotion && promotion !== '無' ? '<span class="tag">' + safe(promotion) + '</span>' : '') +
     '</div><div class="menu-price">' + safe(showPrice(p)) + '<small>實質單價</small>' + discountText + '</div></div>';
 }
 function renderMenuItems() {
@@ -205,7 +206,7 @@ function renderMenuItems() {
   const products = state.menus.get(key) || [];
   const q = state.menuQuery.toLocaleLowerCase('zh-TW');
   const dealsOnly = $('onlyDeals').checked;
-  const matched = products.filter(p => (!dealsOnly || p.is_current_promotion) && (!q ||
+  const matched = products.filter(p => (!dealsOnly || productDrop(p)) && (!q ||
     clean(p.product_name).toLocaleLowerCase('zh-TW').includes(q) ||
     clean(p.category_name).toLocaleLowerCase('zh-TW').includes(q)));
   const page = matched.slice(0, state.menuVisible);
