@@ -9,7 +9,7 @@ const waitSite=require('./wait-site.cjs');
   const ctx=await browser.newContext({viewport:{width:1280,height:900},locale:'zh-TW',permissions:['geolocation']});
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const cards=page.locator('.restaurant-card');
-  const idle=()=>page.waitForFunction(()=>!document.getElementById('locateBtn').disabled&&!document.getElementById('statusTitle').classList.contains('error'),null,{timeout:240000});
+  const idle=async()=>{await page.waitForTimeout(250);return page.waitForFunction(()=>!document.getElementById('locateBtn').disabled&&!document.getElementById('statusTitle').classList.contains('error'),null,{timeout:240000});};
   const shot=name=>page.screenshot({path:'screenshots/EW-'+name+'.png',fullPage:true});
   try{
     await page.goto(site+'?regression='+Date.now(),{waitUntil:'domcontentloaded'});
@@ -28,7 +28,8 @@ const waitSite=require('./wait-site.cjs');
     await page.waitForFunction(()=>{const c=[...document.querySelectorAll('.restaurant-card .card-price b')];return c.length>0&&c.every(x=>Number(x.textContent.replace(/[^\d.]/g,''))<=100);},null,{timeout:240000});
     await shot('budget');
     await page.locator('#clearBtn').click();await idle();
-    await page.locator('#onlyDeals').check();
+    await page.locator('.toggle-label').click();
+    assert(await page.locator('#onlyDeals').isChecked(),'Visible deal switch did not toggle');
     await page.waitForFunction(()=>{const c=[...document.querySelectorAll('.restaurant-card')];return c.length>0&&c.every(x=>/項降價/.test(x.textContent));},null,{timeout:240000});
     await shot('deals');
     await page.locator('#clearBtn').click();await idle();
